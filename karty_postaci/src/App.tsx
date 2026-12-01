@@ -17,8 +17,6 @@ interface CharacterDisplayProps {
   character: CharacterFormProps;
 }
 
-
-
 function CharacterForm({ onSubmit }: CharacterCardProps
 ) {
   const [formData, setFormData] = useState<CharacterFormProps>({
