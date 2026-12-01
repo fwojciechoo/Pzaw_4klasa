@@ -7,16 +7,26 @@ interface GuestItemProps {
   name: string;
   email: string;
   phone: string;
-  ticketType: string//"standard" | "vip" | "student" | "premium" | "speaker" "";
+  ticketType: "standard" | "vip" | "student" | "premium" | "speaker" | "";
 }
 
+interface FormDataProps {
+  onSubmit: (data: GuestItemProps) => void
+}
 function GuestItem({ id, name, email, phone, ticketType }: GuestItemProps){
 
 
   function getinitials(name: string){
-    name.split(" ")
-    
-    return name[0].at(0)
+    const name_split = [
+        name.split(" ")[0],
+        name.split(" ")[1]
+    ]
+    // console.log(name_split[0].at(0), name_split[1].at(0))
+    return (
+        <div>
+          {name_split.map(name => name.at(0))}
+        </div>
+    )
 
   }
 
@@ -63,89 +73,36 @@ function GuestItem({ id, name, email, phone, ticketType }: GuestItemProps){
   )
 }
 
-function GuestList(){
-  const [guestslist, setGuestsList] = useState(initialGuests)
 
-
-  return(
-            //  {/* <!-- GUEST LIST --> */}
-          <div className="col-lg-8">
-
-            <section className="card shadow-sm p-4">
-
-              <div className="d-flex justify-content-between
-                            align-items-center mb-3">
-
-                <h2 className="h5 fw-bold mb-0">
-                  Lista uczestników
-                </h2>
-
-                <span className="badge bg-primary">
-                  3 uczestników
-                </span>
-
-              </div>
-
-
-              {/* <!-- SEARCH AND FILTER --> */}
-              {/* <div className="row g-2 mb-4">
-
-                <div className="col-md-7">
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Szukaj uczestnika..."
-                  />
-                </div>
-
-                <div className="col-md-5">
-                  <select className="form-select">
-                    <option>Wszystkie bilety</option>
-                    <option>Standard</option>
-                    <option>Student</option>
-                    <option>VIP</option>
-                    <option>Premium</option>
-                    <option>Speaker</option>
-                  </select>
-                </div>
-
-              </div> */}
-
-
-              {/* <!-- GUEST ITEMS --> */}
-              <div className="list-group list-group-flush">
-
-                {guestslist.map(guest => 
-                  <GuestItem id={guest.id} name={guest.name} email={guest.email} phone={guest.phone} ticketType={guest.ticketType}/>
-                )}
-                
-
-              </div>
-
-
-              {/* <!-- EMPTY STATE --> */}
-              <div className="text-center text-secondary py-4 d-none">
-                Brak uczestników spełniających kryteria wyszukiwania.
-              </div>
-
-            </section>
-
-          </div>
-
-  )
-}
-
-function FormData(){
+function FormData({onSubmit}: FormDataProps){
   const [guest, setGuestData] = useState<GuestItemProps>({
     id: 0,
     name: "",
     email: "",
-    phone: "",
+    phone: "+48",
     ticketType: ""
   })
 
-  function handleSubmit(){
-    
+  function handleSubmit(event: SyntheticEvent){
+    event.preventDefault();
+    setGuestData({
+      id: 0,
+      name: "",
+      email: "",
+      phone: "+48",
+      ticketType: ""
+    })
+    onSubmit(guest)
+    console.log(initialGuests);
+  }
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>){
+    const {name, value} = event.target;
+
+    setGuestData(data => ({
+      ...data,
+      [name] : value
+    }));
   }
 
   return(
@@ -155,38 +112,51 @@ function FormData(){
                 Dodaj uczestnika
               </h2>
 
-              <form>
+              <form onSubmit={handleSubmit}>
 
                 <div className="mb-3">
                   <label className="form-label">
                     Imię i nazwisko
                   </label>
                   <input
+                      value={guest.name}
+                      name="name"
                     type="text"
                     className="form-control is-invalid"
                     placeholder="Jan Kowalski"
+                      onChange={handleChange}
                   />
                   <div className="invalid-feedback">
                     Podaj poprawne imię i nazwisko.
                   </div>
+
+
                   <label className="form-label">
                     Adres e-mail
                   </label>
                   <input
+                      value={guest.email}
+                      name="email"
                     type="text"
                     className="form-control is-invalid"
                     placeholder="smth@gmail.com"
+                      onChange={handleChange}
                   />
                   <div className="invalid-feedback">
                     Podaj poprawny email.
                   </div>
+
+
                   <label className="form-label">
                     Numer Telefonu
                   </label>
                   <input
+                      value={guest.phone}
+                      name="phone"
                     type="text"
                     className="form-control is-invalid"
                     placeholder="+48 111111111"
+                      onChange={handleChange}
                   />
                   <div className="invalid-feedback">
                     Podaj poprawne imię i nazwisko.
@@ -194,7 +164,7 @@ function FormData(){
                   <label className="form-label">
                     Rodzaj biletu
                   </label>
-                  <select name="ticket_type" id="ticket_type">
+                  <select name="ticketType" value={guest.ticketType} id="ticketType" onChange={handleChange}>
                     <option value="standard">Standard</option>
                     <option value="student">Student</option>
                     <option value="vip">VIP</option>
@@ -219,7 +189,7 @@ function FormData(){
 
 
 
-const initialGuests  = [
+const initialGuests: GuestItemProps[]  = [
   {
     id: 1,
     name: "Anna Kowalska",
@@ -244,7 +214,11 @@ const initialGuests  = [
 ];
 
 function App() {
+  const [guests, setGuests] = useState<GuestItemProps[]>(initialGuests);
 
+  function addGuest(guest: GuestItemProps) {
+    setGuests(prev => [...prev, guest]);
+  }
   return (
   <>
       {/* <!-- NAVBAR --> */}
@@ -310,7 +284,7 @@ function App() {
         <div className="row g-4">
           {/* <!-- REGISTRATION FORM --> */}
           
-          <FormData/>
+          <FormData onSubmit={addGuest}/>
           {/* <!-- GUEST LIST --> */}
           <div className="col-lg-8">
 
@@ -358,8 +332,69 @@ function App() {
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
 
-                <GuestList/>
+                {/* <!-- GUEST LIST --> */}
+                <div className="col-lg-8">
 
+                  <section className="card shadow-sm p-4">
+
+                    <div className="d-flex justify-content-between
+                            align-items-center mb-3">
+
+                      <h2 className="h5 fw-bold mb-0">
+                        Lista uczestników
+                      </h2>
+
+                      <span className="badge bg-primary">
+                  3 uczestników
+                </span>
+
+                    </div>
+
+
+                    {/* <!-- SEARCH AND FILTER --> */}
+                    {/* <div className="row g-2 mb-4">
+
+                <div className="col-md-7">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Szukaj uczestnika..."
+                  />
+                </div>
+
+                <div className="col-md-5">
+                  <select className="form-select">
+                    <option>Wszystkie bilety</option>
+                    <option>Standard</option>
+                    <option>Student</option>
+                    <option>VIP</option>
+                    <option>Premium</option>
+                    <option>Speaker</option>
+                  </select>
+                </div>
+
+              </div> */}
+
+
+                    {/* <!-- GUEST ITEMS --> */}
+                    <div className="list-group list-group-flush">
+
+                      {guests.map(guest =>
+                          <GuestItem id={guest.id} name={guest.name} email={guest.email} phone={guest.phone} ticketType={guest.ticketType} key={guest.id}/>
+                      )}
+
+
+                    </div>
+
+
+                    {/* <!-- EMPTY STATE --> */}
+                    <div className="text-center text-secondary py-4 d-none">
+                      Brak uczestników spełniających kryteria wyszukiwania.
+                    </div>
+
+                  </section>
+
+                </div>
 
               </div>
 
