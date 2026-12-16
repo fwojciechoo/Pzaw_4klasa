@@ -11,19 +11,19 @@ const tasks: TaskProps[] = [
     completed: false,
   },
   {
-    title: "Task 2",
+    title: "D",
     completed: true,  
   },
   {
-    title: "Task 3",
+    title: "B",
     completed: false,
   },
   {
-    title: "Task 4",
+    title: "A",
     completed: false,
   },
   {
-    title: "Task 5",
+    title: "cos tam",
     completed: false,
   },
 
@@ -31,6 +31,8 @@ const tasks: TaskProps[] = [
 
 function App() {
   const [taskList, setTaskList] = useState(tasks);
+  const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("original");
   
   function HandleChange(key: string)
   {
@@ -41,11 +43,48 @@ function App() {
       return task;
     }))
   }
+
+  const filteredTasks = taskList.filter(task => {
+    if (filter === "completed") return task.completed;
+    if (filter === "uncompleted") return !task.completed;
+    return true;
+  });
+
+
+  
+  const sortedTasks = [...filteredTasks].sort((a, b) => {
+    if (sort === "alphabetical") {
+      return a.title.localeCompare(b.title);
+    }
+  
+    if (sort === "status") {
+      return Number(b.completed) - Number(a.completed);
+    }
+  
+    return 0;
+  });
+
   
   return (
     <div>
       <div>
-      {taskList.map(task => (
+        <label>Filtrowanie: </label>
+        <select value={filter} onChange={e => setFilter(e.target.value)}>
+          <option value="all">Wszystkie</option>
+          <option value="completed">Wykonane</option>
+          <option value="uncompleted">Niewykonane</option>
+        </select>
+
+        <label> Sortowanie: </label>
+        <select value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="original">Oryginalny porządek</option>
+          <option value="alphabetical">Alfabetycznie</option>
+          <option value="status">Według stanu</option>
+        </select>
+      </div>
+
+      <div>
+      {sortedTasks.map(task => (
         <div key={task.title}>
         <ul>
           <li>{task.title}</li> <input type="checkbox" defaultChecked={task.completed} onChange={() => HandleChange(task.title)}/>
@@ -56,6 +95,7 @@ function App() {
 
       <p>Niezrobione {taskList.filter(task => task.completed === false).length}</p>
     </div>
+    
   );
 
 }
